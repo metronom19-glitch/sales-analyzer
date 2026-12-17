@@ -1544,7 +1544,7 @@
         const cfg = state.multiFilters[colName];
         const n = cfg.selected.length;
         const isActive = n > 0;
-        const displayTitle = colName === "Month_Label" ? "MONTH" : colName.toUpperCase();
+        const displayTitle = colName === "Month_Label" ? "MONTH" : (colName === "Project Code Status" ? "PCODE STATUS" : colName.toUpperCase());
         const { arrow, pill } = getUnitLabels(colName, cfg.selected);
         const pillBg = !isActive ? "#e2e8f0" : (n === 1 ? "var(--accent-teal)" : "var(--accent-amber)");
         const pillFg = !isActive ? "var(--text-muted)" : "#ffffff";
@@ -2092,7 +2092,8 @@
         const isNeg = numVal !== null && numVal !== undefined && Number(numVal) < -1e-9;
         const cls = isNeg ? "neg-val" : "font-bold text-slate-800";
         const lblCls = isNeg ? "neg-val" : "text-slate-500";
-        return `<div class="flex justify-between gap-2"><span class="${lblCls}">${escapeHtml(lbl)}</span><span class="${cls}">${escapeHtml(fmtStr)}</span></div>`;
+        const cleanLbl = String(lbl ?? "").replace(/\s*:\s*$/, "").trim();
+        return `<div class="grid grid-cols-[minmax(0,max-content)_auto_1fr] items-baseline gap-x-1.5"><span class="${lblCls} whitespace-nowrap">${escapeHtml(cleanLbl)}</span><span class="${lblCls}">:</span><span class="${cls} text-left break-words">${escapeHtml(fmtStr)}</span></div>`;
       });
       if (note) {
         htmlLines.push(`<div class="italic text-[11px] text-slate-500 mt-1 leading-snug">${escapeHtml(note)}</div>`);
