@@ -2603,7 +2603,7 @@
         headerBox.style.borderColor = stStyle.border;
         headerBox.innerHTML = `
           <div>
-            <div>Project Code: ${escapeHtml(pc)}  |  Project Name: ${escapeHtml(latestRow["Project Name"])} (${escapeHtml(fmtMonthMmmYyyy(latestMLbl))})</div>
+            <div>Project Code: ${escapeHtml(pc)}  |  Project Name: ${escapeHtml(latestRow["Project Name"] || "-")} (${escapeHtml(fmtMonthMmmYyyy(latestMLbl))})</div>
             <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
               <span>PM: ${escapeHtml(latestRow.PM)}  |  GM: ${escapeHtml(latestRow.GM)}  |</span>
               <span>Status:</span>
@@ -2832,6 +2832,19 @@
       const barColors = cfg.barValues.map(v => v < 0 ? "#dc2626" : "#1e4d7b");
       const lineIsPct = cfg.lineIsPercent !== undefined ? cfg.lineIsPercent : true;
       const lineUnitMode = cfg.lineUnitMode || "RAW";
+      const sameUnit = !lineIsPct && (cfg.unitMode === lineUnitMode);
+      let sharedMin = undefined;
+      let sharedMax = undefined;
+      if (sameUnit) {
+        const allVals = [...(cfg.barValues || []), ...(cfg.lineValues || [])]
+          .map(Number)
+          .filter(v => Number.isFinite(v));
+        if (allVals.length) {
+          sharedMin = Math.min(0, ...allVals);
+          const rawMax = Math.max(0, ...allVals);
+          sharedMax = rawMax > 0 ? rawMax * 1.05 : undefined;
+        }
+      }
 
       state.charts[chartKey] = new Chart(ctx, {
         data: {
@@ -2895,6 +2908,8 @@
             x: { grid: { display: false }, ticks: { color: "#1e293b", font: { size: 11 } } },
             y: {
               position: "left",
+              min: sameUnit ? sharedMin : undefined,
+              max: sameUnit ? sharedMax : undefined,
               grid: { color: "#e2e8f0" },
               ticks: {
                 color: "#1e4d7b",
@@ -2904,6 +2919,8 @@
             },
             y1: {
               position: "right",
+              min: sameUnit ? sharedMin : undefined,
+              max: sameUnit ? sharedMax : undefined,
               grid: { drawOnChartArea: false },
               ticks: {
                 color: lineIsPct ? "#b45309" : "#6d28d9",
